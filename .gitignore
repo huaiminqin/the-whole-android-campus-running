@@ -1,4 +1,5 @@
 *.iml
+*.txt
 .gradle
 /local.properties
 /.idea/caches
@@ -13,3 +14,22 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 忽略校园跑文件夹（后端和前端项目）
+校园跑/
+
+# 密钥文件
+*.jks
+*.keystore
+
+# APK文件（可选，如果不想提交APK）
+# *.apk
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+*~

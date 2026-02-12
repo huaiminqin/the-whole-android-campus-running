@@ -119,7 +119,7 @@ public class HistoryFragment extends Fragment {
             progressBar.setVisibility(View.VISIBLE);
         }
         
-        RunningRecordApi.getInstance().getRecords(userId, 1, 50, 
+        RunningRecordApi.getInstance().getRecords(userId, 1, 200, 
             new ApiCallback<RunningRecordApi.PageResponse<RunningRecordDto>>() {
                 @Override
                 public void onSuccess(RunningRecordApi.PageResponse<RunningRecordDto> data) {
@@ -128,11 +128,24 @@ public class HistoryFragment extends Fragment {
                     }
                     
                     if (data != null && data.getRecords() != null) {
+                        // 收集服务器端所有记录ID
+                        java.util.Set<Integer> serverIds = new java.util.HashSet<>();
+                        
                         // 更新本地缓存
                         for (RunningRecordDto dto : data.getRecords()) {
+                            serverIds.add(dto.getId());
                             DatabaseHelper.RunningRecord record = dtoToRecord(dto);
                             dbHelper.insertOrUpdateFromServer(record);
                         }
+                        
+                        // 删除服务器已删除的本地记录
+                        if (userId != null && !serverIds.isEmpty()) {
+                            int deleted = dbHelper.deleteRecordsNotInServer(userId, serverIds);
+                            if (deleted > 0) {
+                                Log.d(TAG, "删除了 " + deleted + " 条服务器已删除的本地记录");
+                            }
+                        }
+                        
                         // 重新加载本地数据
                         loadLocalData();
                         Log.d(TAG, "从服务器同步了 " + data.getRecords().size() + " 条记录");

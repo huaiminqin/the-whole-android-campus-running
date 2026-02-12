@@ -251,6 +251,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
+     * 删除不在服务器列表中的本地记录（用于同步删除）
+     */
+    public int deleteRecordsNotInServer(int userId, java.util.Set<Integer> serverIds) {
+        if (serverIds == null || serverIds.isEmpty()) {
+            return 0;
+        }
+        SQLiteDatabase db = this.getWritableDatabase();
+        // 删除有server_id但不在服务器列表中的记录
+        StringBuilder placeholders = new StringBuilder();
+        String[] args = new String[serverIds.size() + 1];
+        args[0] = String.valueOf(userId);
+        int i = 1;
+        for (Integer id : serverIds) {
+            if (i > 1) placeholders.append(",");
+            placeholders.append("?");
+            args[i++] = String.valueOf(id);
+        }
+        return db.delete(TABLE_RUNNING_RECORDS,
+                RECORD_USER_ID + "=? AND " + RECORD_SERVER_ID + " IS NOT NULL AND " + RECORD_SERVER_ID + " NOT IN (" + placeholders + ")",
+                args);
+    }
+
+    /**
      * 插入或更新记录（用于从服务器同步）
      */
     public long insertOrUpdateFromServer(RunningRecord record) {
